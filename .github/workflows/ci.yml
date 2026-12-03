@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
+      contents: read
       pull-requests: read
 
     outputs:
@@ -364,11 +365,16 @@ jobs:
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        if: github.actor != 'dependabot[bot]'
+        # Skip the scan if the workflow was cancelled or report detection did not succeed.
+        if: |
+          !cancelled() && steps.results-check.outcome == 'success' &&
+          github.actor != 'dependabot[bot]' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_N3 }}
         with:
           args: >
+            -Dsonar.qualitygate.wait=true
             ${{ steps.results-check.outputs.sonar-args }}
 
       - name: Publish Test Results
