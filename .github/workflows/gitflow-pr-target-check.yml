@@ -10,14 +10,21 @@ permissions: {}
 
 jobs:
   pr-target-check:
-    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Check merge target
         env:
           BASE_BRANCH: ${{ github.base_ref }}
           HEAD_BRANCH: ${{ github.head_ref }}
+          IS_DEPENDABOT_PR: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
+          # Check the PR author, not the actor, so human-triggered updates also pass.
+          # Only allow Dependabot branches from this repository into main.
+          if [[ "$IS_DEPENDABOT_PR" == "true" && "$HEAD_BRANCH" == dependabot/* && "$BASE_BRANCH" == "main" ]]; then
+            echo "Allowed: $HEAD_BRANCH → $BASE_BRANCH (Dependabot)"
+            exit 0
+          fi
+
           # Allow merging feature, hotfix, bugfix, or dependabot into develop
           if [[ "$HEAD_BRANCH" =~ ^(feature/|hotfix/|bugfix/|dependabot/) && "$BASE_BRANCH" == "develop" ]]; then
             echo "Allowed: $HEAD_BRANCH → $BASE_BRANCH"
@@ -41,6 +48,7 @@ jobs:
           echo "Allowed merges:"
           echo "  - feature/*, hotfix/*, bugfix/*, dependabot/* → develop"
           echo "  - release/*, hotfix/* → main"
+          echo "  - dependabot/* → main (Dependabot-authored PRs from this repository only)"
           echo "  - sync/* → intermediate-sync"
           exit 1
 

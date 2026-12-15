@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Generate Sync Token
         id: sync-token
-        uses: actions/create-github-app-token@29824e69f54612133e76f7eaac726eef6c875baf # v2.2.1
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.NODE_NET_REPOSITORY_WRITER_APP_CLIENT_ID }}
           private-key: ${{ secrets.NODE_NET_REPOSITORY_WRITER_APP_PRIVATE_KEY }}
@@ -32,7 +32,7 @@ jobs:
           permission-workflows: write
 
       - name: Checkout repository
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: upstream-mirror
           fetch-depth: 0 # Fetch full history
@@ -48,7 +48,7 @@ jobs:
 
       - name: Check for existing upstream-sync PR
         id: check-pr
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             try {
@@ -75,7 +75,7 @@ jobs:
       - name: Check update safety
         if: steps.check-pr.outputs.pr_exists == 'true'
         id: update-safety
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # 8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR_NUMBER: ${{ steps.check-pr.outputs.existing_pr_number }}
         with:
@@ -120,7 +120,7 @@ jobs:
         if: |
           steps.check-pr.outputs.pr_exists == 'true' &&
           steps.update-safety.outputs.is_update_safe == 'true'
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # 8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR_NUMBER: ${{ steps.check-pr.outputs.existing_pr_number }}
           BRANCH_NAME: ${{ steps.update-safety.outputs.branch_name }}
@@ -157,7 +157,7 @@ jobs:
 
       - name: Get commit information
         id: commit-info
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             try {
@@ -178,7 +178,7 @@ jobs:
 
       - name: Determine upstream details
         id: upstream-details
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -203,7 +203,7 @@ jobs:
 
       - name: Generate PR Token
         id: pr-token
-        uses: actions/create-github-app-token@29824e69f54612133e76f7eaac726eef6c875baf # v2.2.1
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.NODE_NET_PULL_REQUEST_CONTROLLER_APP_CLIENT_ID }}
           private-key: ${{ secrets.NODE_NET_PULL_REQUEST_CONTROLLER_APP_PRIVATE_KEY }}
@@ -213,7 +213,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Create/Update Pull Request
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         id: create-update-pr
         env:
           UPSTREAM_URL: ${{ steps.upstream-details.outputs.html_url }}
@@ -328,7 +328,7 @@ jobs:
 
       - name: Summary
         if: always()
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR_EXISTS: ${{ steps.check-pr.outputs.pr_exists }}
           PR_WAS_UPDATED: ${{ steps.update-safety.outputs.is_update_safe }}
