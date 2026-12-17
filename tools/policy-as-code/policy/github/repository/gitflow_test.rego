@@ -39,5 +39,7 @@ test_allows_centrally_exempt_repository_without_develop_branch if {
 		"hasDevelopBranch": false,
 		"repositoryName": "example",
 	}
-	count(repository.deny) == 0 with data.repository as repo with data.github.repository.gitflow_exceptions.repositories as ["example"]
+
+	# Use the imported package alias so Regal recognizes this test override.
+	count(repository.deny) == 0 with data.repository as repo with repository.gitflow_exceptions.repositories as ["example"]
 }

@@ -21,10 +21,11 @@ is_git_flow if {
 # entrypoint: true
 # description: Deny GitHub Actions updates with an explicit target-branch field
 deny contains msg if {
+	# The message is constant, so it need not be recomputed for each update.
+	msg := "Dependabot update configuration for 'github-actions' must omit 'target-branch' so updates target the repository default branch"
 	some update in input.updates
 	update["package-ecosystem"] == "github-actions"
 	"target-branch" in object.keys(update)
-	msg := "Dependabot update configuration for 'github-actions' must omit 'target-branch' so updates target the repository default branch"
 }
 
 # METADATA
@@ -35,7 +36,9 @@ deny contains msg if {
 	package_ecosystem := input.updates[i]["package-ecosystem"]
 	package_ecosystem != "github-actions"
 	input.updates[i]["target-branch"] != "develop"
-	msg := sprintf("Dependabot update configuration for '%v' must target 'develop'", [package_ecosystem])
+
+	# Interpolation avoids the single-argument sprintf flagged by Regal.
+	msg := $"Dependabot update configuration for '{package_ecosystem}' must target 'develop'"
 }
 
 # METADATA
@@ -46,5 +49,7 @@ deny contains msg if {
 	package_ecosystem := input.updates[i]["package-ecosystem"]
 	package_ecosystem != "github-actions"
 	not input.updates[i]["target-branch"]
-	msg := sprintf("Dependabot update configuration for '%v' is missing 'target-branch'", [package_ecosystem])
+
+	# Match the interpolation used by the target-branch rule above.
+	msg := $"Dependabot update configuration for '{package_ecosystem}' is missing 'target-branch'"
 }
