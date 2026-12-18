@@ -1,9 +1,9 @@
 rules:
   style:
     line-length:
-      # maximum line length (factors in copyright headers)
-      max-line-length: 200 
-      # if any single word on a line exceeds this length, ignore it
+      # Allow the existing copyright headers while retaining line-length checks.
+      max-line-length: 220
+      # If any single word exceeds this length, ignore the line.
       non-breakable-word-threshold: 100
   imports:
     unresolved-reference:
@@ -14,6 +14,8 @@ rules:
       except-paths:
         - data.repository
         - data.repository.*
+        # Supplied as external data rather than a rule in this policy tree.
+        - data.github.repository.gitflow_exceptions.repositories
 
     unresolved-import:
       # list of paths that should be ignored
